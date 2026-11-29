@@ -130,5 +130,5 @@ const API = (() => {
   const reglage = (cle, defaut) => stock.lire('tp_' + cle, defaut);
   const regler = (cle, valeur) => stock.ecrire('tp_' + cle, valeur);
 
-  return { sauver, envoyerFile, classement, pseudo, record, idJoueur, reglage, regler };
+  return { sauver, envoyerFile, classement, historique: () => stock.lire('tp_scores', []), pseudo, record, idJoueur, reglage, regler };
 })();

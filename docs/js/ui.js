@@ -11,6 +11,8 @@
     <header class="haut">
       <h1>Pyramida</h1>
       <input id="pseudo" maxlength="20" placeholder="Ton pseudo" aria-label="Pseudo" autocomplete="off">
+      <button id="btnRegles" class="icone" aria-label="Règles du jeu" title="Règles du jeu">📖</button>
+      <button id="btnScores" class="icone" aria-label="Scores" title="Scores">🏆</button>
     </header>
     <div class="stats">
       <div><span>Score</span><b id="sc">0</b></div>
@@ -39,15 +41,8 @@
       <label><input type="checkbox" id="optAide"> Surligner les coups</label>
       <label>Niveau <select id="optNiveau"></select></label>
     </div>
-    <p class="regle">Joue une carte libre <b>juste au-dessus ou en dessous</b> de la carte active.
-      Série = cartes jouées d'affilée sans piocher : chaque carte rapporte 100 × la série,
-      +1500 à partager entre les sommets (cartes du haut des piles) dégagés, +50 par carte restant en pioche si tu gagnes.<br>
-      <b>Réserve</b> : touche l'emplacement vide pour y ranger la carte active (une carte de la pioche la remplace) ; touche la carte rangée pour la ramener en jeu.<br>
-      <b>🔗 Chaîne</b> : la carte est bloquée jusqu'à ce que tu enchaînes assez de cartes d'affilée (selon la difficulté).
-      <b>🔒 Cadenas</b> : il faut une <b>🗝 clé</b>, cachée sur une autre carte du tableau.
-      <b>★ Joker</b> : tu en as un au départ (à gauche de la pioche) ; touche-le pour le poser, il se joue sur n'importe quelle carte et compte comme une carte dans la série.
-      <b>🟦 Carte bleue</b> : la jouer te donne un joker de plus. <b>🟩 Carte verte</b> : la jouer ajoute 5 cartes à la pioche. À chaque partie, les cartes sont empilées autrement ; 🔀 <b>Disposition</b> en tire une nouvelle. Vide le tableau pour gagner : il te reste des bonus pour chaque joker, chaque carte de pioche et le temps gagné (moins de 10 minutes). Niveau 1 = facile, niveau 5 = très dur ; si tu perds, tu peux rejouer exactement la même partie.</p>
-    <div id="voile" class="voile" hidden></div>`;
+    <div id="voile" class="voile" hidden></div>
+    <div id="popup" class="voile" hidden></div>`;
 
   const $ = id => document.getElementById(id);
   const plateau = $('plateau');
@@ -291,6 +286,80 @@
     });
     API.envoyerFile();
   }
+
+
+  // ----- fenêtres : règles du jeu et scores -----
+  const REGLES = `
+    <h3>Le but</h3>
+    <p>Vide tout le tableau en jouant les cartes libres, une à une, sur la carte active.</p>
+    <h3>Jouer une carte</h3>
+    <ul>
+      <li>Une carte est <b>libre</b> quand aucune autre carte ne la recouvre (elle est face visible).</li>
+      <li>Tu la joues si sa valeur est <b>juste au-dessus ou juste en dessous</b> de la carte active. L'As et le Roi se suivent : on peut passer de l'un à l'autre.</li>
+      <li>Plus de coup possible ? Touche la <b>pioche</b> pour retourner une nouvelle carte active (ta série retombe à 0).</li>
+      <li><b>Annuler</b> reprend ton dernier coup.</li>
+    </ul>
+    <h3>Les points</h3>
+    <ul>
+      <li><b>Série</b> : cartes jouées d'affilée sans piocher. Chaque carte rapporte 100 × la série.</li>
+      <li><b>Sommets</b> : dégager les cartes du haut des piles rapporte, en tout, 1500 points à partager.</li>
+      <li>Si tu <b>gagnes</b> : +300 par joker restant, +50 par carte restant en pioche, +5 points par seconde gagnée sous 10 minutes.</li>
+      <li>Si tu perds, tu gardes tes points de jeu, sans bonus.</li>
+    </ul>
+    <h3>Les cartes spéciales</h3>
+    <ul>
+      <li><b>🔗 Chaîne</b> (chaîne en diagonale) : la carte est bloquée jusqu'à ce que tu enchaînes assez de cartes d'affilée (2 ou 3 selon le niveau). Un joker compte comme une carte.</li>
+      <li><b>🔒 Cadenas</b> (barre colorée avec deux cadenas) : il faut la <b>🗝 clé de la même couleur</b>, cachée sur une autre carte du tableau. Ramasse la clé en jouant sa carte.</li>
+      <li><b>★ Joker</b> : tu en as un au départ, à gauche de la pioche. Touche-le pour le poser : il se joue sur n'importe quelle carte.</li>
+      <li><b>🟦 Carte bleue</b> : la jouer te donne un joker de plus.</li>
+      <li><b>🟩 Carte verte</b> : la jouer ajoute 5 cartes à la pioche.</li>
+    </ul>
+    <h3>La réserve</h3>
+    <p>Touche l'emplacement vide pour y ranger la carte active (une carte de la pioche la remplace). Touche la carte rangée pour la ramener en jeu.</p>
+    <h3>Niveaux et dispositions</h3>
+    <ul>
+      <li>5 niveaux : plus tu montes, plus il y a de chaînes et de cadenas, et moins de jokers et de bonus. Tu peux choisir ton niveau à tout moment.</li>
+      <li>Chaque partie a une disposition différente. Le bouton <b>🔀 Disposition</b> en tire une nouvelle.</li>
+      <li>Si tu perds, tu peux <b>rejouer exactement la même partie</b>.</li>
+      <li>Le <b>chrono</b> s'arrête quand l'écran est masqué.</li>
+    </ul>`;
+
+  function ouvrirPopup(titre, contenu, pied) {
+    const p = $('popup');
+    p.innerHTML = `<div class="boite popup" role="dialog" aria-modal="true">
+      <h2>${titre}</h2><div class="corps">${contenu}</div>${pied || ''}
+      <button id="fermerPopup" class="gros-bouton secondaire">Fermer</button></div>`;
+    p.hidden = false;
+    $('fermerPopup').addEventListener('click', () => { p.hidden = true; });
+    p.onclick = e => { if (e.target === p) p.hidden = true; };
+  }
+
+  $('btnRegles').addEventListener('click', () => {
+    ouvrirPopup('📖 Règles du jeu', REGLES,
+      `<p class="version">Pyramida · version ${VERSION_JEU.numero} · ${VERSION_JEU.date}</p>`);
+  });
+
+  $('btnScores').addEventListener('click', async () => {
+    ouvrirPopup('🏆 Scores', '<p class="detail">Chargement…</p>');
+    const zone = document.querySelector('#popup .corps');
+    const ligne = (nom, pts, sous) => `<li><span>${nom}${sous ? `<small>${sous}</small>` : ''}</span><b>${pts}</b></li>`;
+    const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const mes = API.historique().slice().reverse().slice(0, 30);
+    const meilleurs = API.historique().slice().sort((a, b) => b.score - a.score).slice(0, 5);
+    const jour = d => { const t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }); };
+    const detail = l => `${jour(l.date)} · niv. ${l.niveau || '?'}${l.temps != null ? ' · ' + formatTemps(l.temps) : ''}`;
+    zone.innerHTML = `
+      <h3>Tes meilleurs scores</h3>
+      <ol class="top">${meilleurs.map(l => ligne(l.gagne ? '🏆 ' + esc(detail(l)) : esc(detail(l)), l.score)).join('') || '<li class="vide">Aucune partie pour l\'instant</li>'}</ol>
+      <h3>Classement général</h3><p class="detail" id="clMode">Chargement…</p><ol class="top" id="clListe"></ol>
+      <h3>Tes dernières parties</h3>
+      <ol class="top">${mes.map(l => ligne(l.gagne ? '🏆 ' + esc(detail(l)) : esc(detail(l)), l.score)).join('') || '<li class="vide">—</li>'}</ol>`;
+    const cl = await API.classement();
+    const liste = $('clListe');
+    if (!liste) return;
+    $('clMode').textContent = cl.mode === 'en_ligne' ? 'Tous les joueurs (en ligne)' : 'Hors connexion : tes scores sur cet appareil';
+    liste.innerHTML = cl.lignes.map((l, i) => ligne(`${i + 1}. ${esc(l.pseudo || 'Joueur')}${l.gagne ? ' 🏆' : ''}`, l.score)).join('') || '<li class="vide">Aucun score</li>';
+  });
 
   // ----- démarrage -----
   nouvelle();

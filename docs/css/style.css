@@ -129,3 +129,18 @@ button:disabled{opacity:.4;cursor:default}
 .bonus{list-style:none;margin:6px 0 4px;padding:0;font-size:.88rem}
 .bonus li{display:flex;justify-content:space-between;padding:2px 6px;border-bottom:1px dotted #c8932a44}
 .bonus b{color:#ffe08a}
+
+.haut h1{margin-right:auto}
+.icone{background:none;border:1px solid #c8932a77;border-radius:10px;font-size:1.15rem;line-height:1;padding:6px 8px}
+.popup{text-align:left;max-width:420px}
+.popup h2{text-align:center}
+.popup h3{margin:14px 0 4px;font-size:.98rem;color:var(--or)}
+.popup .corps{font-size:.9rem;line-height:1.4}
+.popup p{margin:4px 0}
+.popup ul{margin:4px 0;padding-left:18px}
+.popup li{margin:3px 0}
+.popup .top{padding:0}
+.popup .top li small{display:block;opacity:.7;font-size:.75rem}
+.popup .top li.vide{opacity:.7;justify-content:center}
+.version{text-align:center;opacity:.75;font-size:.8rem;margin:12px 0 4px}
+.popup .gros-bouton{margin-top:10px}

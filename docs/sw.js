@@ -2,10 +2,10 @@
    Stratégie : on sert la copie en cache tout de suite, et on la met à jour
    en arrière-plan (la nouvelle version apparaît au lancement suivant).
    Pour forcer une mise à jour : changer VERSION. */
-const VERSION = 'tripeaks-v20';
+const VERSION = 'tripeaks-v21';
 const FICHIERS = [
   './', 'index.html', 'css/style.css', 'manifest.json',
-  'js/config.js', 'js/logique.js', 'js/cartes.js', 'js/api.js', 'js/ui.js',
+  'js/config.js', 'js/version.js', 'js/logique.js', 'js/cartes.js', 'js/api.js', 'js/ui.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 
