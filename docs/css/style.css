@@ -5,7 +5,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--fond);color:#f6ecd0;font-family:Georgia,"Times New Roman",serif}
 body{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#1d4a45 0,var(--fond) 65%);
-  padding:max(10px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom));
+  padding:calc(env(safe-area-inset-top,0px) + 16px) 10px max(14px,env(safe-area-inset-bottom));
   -webkit-user-select:none;user-select:none;touch-action:manipulation}
 #app{max-width:520px;margin:0 auto}
 
